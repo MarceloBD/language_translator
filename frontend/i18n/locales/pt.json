@@ -1,0 +1,143 @@
+{
+  "common": {
+    "ok": "OK",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "delete": "Excluir",
+    "edit": "Editar",
+    "done": "Concluído",
+    "loading": "Carregando...",
+    "error": "Erro",
+    "success": "Sucesso",
+    "retry": "Tentar novamente",
+    "close": "Fechar"
+  },
+  "auth": {
+    "login": "Entrar",
+    "logout": "Sair",
+    "signIn": "Entrar",
+    "signInWithGoogle": "Entrar com Google",
+    "signInWithApple": "Entrar com Apple",
+    "welcome": "Bem-vindo de volta!",
+    "getStarted": "Começar",
+    "biometricLogin": "Entrar com {{type}}"
+  },
+  "home": {
+    "title": "Tradução OCR",
+    "subtitle": "Traduza texto de imagens instantaneamente",
+    "takePhoto": "Tirar Foto",
+    "choosePhoto": "Escolher Foto",
+    "selectLanguage": "Selecionar idioma de destino",
+    "processing": "Processando...",
+    "progress": "Progresso: {{percent}}%",
+    "remaining": "{{count}} créditos restantes",
+    "upgradePrompt": "Sem créditos! Faça upgrade para continuar."
+  },
+  "results": {
+    "title": "Resultados da Tradução",
+    "original": "Texto Original",
+    "translated": "Texto Traduzido",
+    "share": "Compartilhar",
+    "copyToClipboard": "Copiar para área de transferência",
+    "copied": "Copiado!",
+    "confidence": "Confiança: {{percent}}%",
+    "languageDetected": "Detectado: {{language}}",
+    "wordTranslation": "Tradução de Palavra"
+  },
+  "history": {
+    "title": "Histórico de Traduções",
+    "empty": "Nenhuma tradução ainda",
+    "searchPlaceholder": "Pesquisar traduções...",
+    "filterByLanguage": "Filtrar por idioma",
+    "sortBy": "Ordenar por",
+    "newest": "Mais recente primeiro",
+    "oldest": "Mais antigo primeiro",
+    "deleteConfirm": "Excluir esta tradução?",
+    "clearAll": "Limpar tudo",
+    "clearAllConfirm": "Excluir todo o histórico de tradução?"
+  },
+  "account": {
+    "title": "Conta",
+    "profile": "Perfil",
+    "subscription": "Assinatura",
+    "usage": "Uso",
+    "billing": "Faturamento",
+    "settings": "Configurações",
+    "language": "Idioma",
+    "theme": "Tema",
+    "notifications": "Notificações",
+    "privacy": "Privacidade",
+    "termsOfService": "Termos de Serviço",
+    "help": "Ajuda e Suporte",
+    "about": "Sobre"
+  },
+  "subscription": {
+    "title": "Planos de Assinatura",
+    "currentPlan": "Plano Atual",
+    "upgradePlan": "Fazer Upgrade",
+    "free": "Grátis",
+    "basic": "Básico",
+    "pro": "Pro",
+    "perMonth": "/mês",
+    "subscribe": "Assinar",
+    "credits": "{{count}} créditos",
+    "features": "Recursos",
+    "mostPopular": "Mais Popular"
+  },
+  "usage": {
+    "title": "Estatísticas de Uso",
+    "thisMonth": "Este Mês",
+    "total": "Total",
+    "creditsUsed": "Créditos Usados",
+    "translationsCount": "Traduções",
+    "averagePerDay": "Média por dia",
+    "recentActivity": "Atividade Recente"
+  },
+  "offline": {
+    "title": "Modo Offline",
+    "message": "Você está offline. As solicitações serão enfileiradas.",
+    "queuedCount": "{{count}} solicitações na fila",
+    "willSyncWhenOnline": "Sincronizará quando estiver online",
+    "retrying": "Tentando novamente...",
+    "syncComplete": "Todas as solicitações sincronizadas!"
+  },
+  "notifications": {
+    "ocrComplete": "Tradução Concluída! 🎉",
+    "lowCredits": "Créditos Baixos ⚠️",
+    "subscriptionRenewal": "Renovação de Assinatura",
+    "enableNotifications": "Ativar notificações para atualizações"
+  },
+  "onboarding": {
+    "skip": "Pular",
+    "next": "Próximo",
+    "getStarted": "Começar",
+    "slide1": {
+      "title": "Bem-vindo ao Tradução OCR",
+      "description": "Traduza texto de imagens instantaneamente com IA"
+    },
+    "slide2": {
+      "title": "Tire ou Envie Fotos",
+      "description": "Use sua câmera ou escolha da galeria"
+    },
+    "slide3": {
+      "title": "Tradução Instantânea",
+      "description": "Obtenha traduções em mais de 130 idiomas"
+    },
+    "slide4": {
+      "title": "Trabalhe Offline",
+      "description": "Enfileire solicitações offline, sincronize quando estiver online"
+    }
+  },
+  "errors": {
+    "generic": "Algo deu errado",
+    "network": "Erro de rede. Por favor, verifique sua conexão.",
+    "authentication": "Autenticação falhou. Por favor, faça login novamente.",
+    "quotaExceeded": "Você atingiu seu limite. Por favor, faça upgrade.",
+    "invalidImage": "Arquivo de imagem inválido",
+    "processingFailed": "Tradução falhou. Por favor, tente novamente.",
+    "permissionDenied": "Permissão negada",
+    "cameraPermission": "Permissão de câmera necessária",
+    "storagePermission": "Permissão de armazenamento necessária"
+  }
+}
+

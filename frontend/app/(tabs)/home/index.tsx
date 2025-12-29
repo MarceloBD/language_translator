@@ -1,8 +1,9 @@
 /**
  * Home screen - Image capture and translation (authenticated)
+ * PERFORMANCE OPTIMIZED: Memoized callbacks, optimized renders
  */
 
-import React, { useEffect, useCallback } from 'react';
+import React, { useEffect, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -23,8 +24,12 @@ import {
   ErrorView,
   UsageIndicator,
 } from '@/components';
+import { usePerformanceMonitor } from '@/hooks/usePerformanceMonitor';
 
 export default function HomeScreen(): React.JSX.Element {
+  // PERFORMANCE: Monitor component performance
+  usePerformanceMonitor('HomeScreen', __DEV__);
+
   const router = useRouter();
   
   const {
@@ -78,6 +83,12 @@ export default function HomeScreen(): React.JSX.Element {
     clearResult();
   }, [clearResult]);
 
+  // PERFORMANCE: Memoize hasNoCredits check
+  const hasNoCredits = useMemo(
+    () => (balance?.total_available ?? 0) === 0,
+    [balance?.total_available]
+  );
+
   // Show error view if there's an error
   if (processingError) {
     return (
@@ -90,8 +101,6 @@ export default function HomeScreen(): React.JSX.Element {
       </SafeAreaView>
     );
   }
-
-  const hasNoCredits = (balance?.total_available ?? 0) === 0;
 
   return (
     <SafeAreaView style={styles.container}>

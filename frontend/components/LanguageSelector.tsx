@@ -1,8 +1,9 @@
 /**
  * Language selector dropdown component
+ * PERFORMANCE OPTIMIZED: Memoized renders, optimized FlatList
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, memo } from 'react';
 import {
   View,
   Text,
@@ -16,8 +17,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/constants/theme';
 import { useTranslationStore } from '@/store';
 import { LanguageInfo } from '@/types/api';
+import { shallowEqual } from '@/utils/performance';
 
-export function LanguageSelector(): React.JSX.Element {
+const LanguageSelectorComponent = (): React.JSX.Element => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   
   const {
@@ -35,16 +37,23 @@ export function LanguageSelector(): React.JSX.Element {
     loadSavedLanguage();
   }, [loadLanguages, loadSavedLanguage]);
 
-  const selectedLanguage = availableLanguages.find(
-    (language) => language.code === targetLanguage
+  // PERFORMANCE: Memoize selected language lookup
+  const selectedLanguage = useMemo(
+    () => availableLanguages.find((language) => language.code === targetLanguage),
+    [availableLanguages, targetLanguage]
   );
 
-  const handleLanguageSelect = (language: LanguageInfo) => {
+  // PERFORMANCE: Memoize callbacks
+  const handleLanguageSelect = useCallback((language: LanguageInfo) => {
     setTargetLanguage(language.code);
     setIsModalVisible(false);
-  };
+  }, [setTargetLanguage]);
 
-  const renderLanguageItem = ({ item }: { item: LanguageInfo }) => {
+  const handleModalOpen = useCallback(() => setIsModalVisible(true), []);
+  const handleModalClose = useCallback(() => setIsModalVisible(false), []);
+
+  // PERFORMANCE: Memoize render function
+  const renderLanguageItem = useCallback(({ item }: { item: LanguageInfo }) => {
     const isSelected = item.code === targetLanguage;
     
     return (
@@ -66,7 +75,13 @@ export function LanguageSelector(): React.JSX.Element {
         )}
       </TouchableOpacity>
     );
-  };
+  }, [targetLanguage, handleLanguageSelect]);
+
+  // PERFORMANCE: Memoize key extractor
+  const keyExtractor = useCallback((item: LanguageInfo) => item.code, []);
+
+  // PERFORMANCE: Memoize separator
+  const ItemSeparator = useCallback(() => <View style={styles.separator} />, []);
 
   return (
     <View style={styles.container}>
@@ -74,7 +89,7 @@ export function LanguageSelector(): React.JSX.Element {
       
       <TouchableOpacity
         style={styles.selector}
-        onPress={() => setIsModalVisible(true)}
+        onPress={handleModalOpen}
         activeOpacity={0.7}
       >
         <View style={styles.selectedLanguage}>
@@ -90,13 +105,13 @@ export function LanguageSelector(): React.JSX.Element {
         visible={isModalVisible}
         animationType="slide"
         presentationStyle="pageSheet"
-        onRequestClose={() => setIsModalVisible(false)}
+        onRequestClose={handleModalClose}
       >
         <SafeAreaView style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Select Language</Text>
             <TouchableOpacity
-              onPress={() => setIsModalVisible(false)}
+              onPress={handleModalClose}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
               <Ionicons name="close" size={28} color={COLORS.text.primary} />
@@ -106,16 +121,25 @@ export function LanguageSelector(): React.JSX.Element {
           <FlatList
             data={availableLanguages}
             renderItem={renderLanguageItem}
-            keyExtractor={(item) => item.code}
+            keyExtractor={keyExtractor}
             contentContainerStyle={styles.listContent}
-            ItemSeparatorComponent={() => <View style={styles.separator} />}
+            ItemSeparatorComponent={ItemSeparator}
             showsVerticalScrollIndicator={false}
+            // PERFORMANCE: Optimized FlatList props
+            removeClippedSubviews={true}
+            maxToRenderPerBatch={20}
+            updateCellsBatchingPeriod={50}
+            initialNumToRender={15}
+            windowSize={10}
           />
         </SafeAreaView>
       </Modal>
     </View>
   );
-}
+};
+
+// PERFORMANCE: Memoize component
+export const LanguageSelector = memo(LanguageSelectorComponent);
 
 const styles = StyleSheet.create({
   container: {

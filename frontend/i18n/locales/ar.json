@@ -1,0 +1,10 @@
+{
+  "common": { "ok": "موافق", "cancel": "إلغاء", "save": "حفظ", "delete": "حذف", "loading": "جاري التحميل..." },
+  "auth": { "login": "تسجيل الدخول", "signInWithGoogle": "تسجيل الدخول باستخدام Google", "welcome": "مرحبًا بعودتك!" },
+  "home": { "title": "ترجمة OCR", "takePhoto": "التقاط صورة", "choosePhoto": "اختر صورة" },
+  "results": { "title": "النتائج", "original": "النص الأصلي", "translated": "النص المترجم" },
+  "history": { "title": "السجل", "empty": "لا توجد ترجمات" },
+  "account": { "title": "الحساب", "settings": "الإعدادات" },
+  "errors": { "generic": "حدث خطأ ما" }
+}
+

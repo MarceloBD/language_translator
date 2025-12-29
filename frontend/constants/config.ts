@@ -1,20 +1,40 @@
 /**
  * Application configuration constants
+ * 
+ * SECURITY NOTE: All sensitive keys should come from environment variables,
+ * not hardcoded values. Use .env files that are not committed to git.
  */
+
+import Constants from 'expo-constants';
 
 // API Configuration
 export const API_BASE_URL = __DEV__ 
-  ? 'http://localhost:8000' 
-  : 'https://your-production-api.com';
+  ? process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000'
+  : process.env.EXPO_PUBLIC_API_URL || 'https://your-production-api.com';
+
+// WebSocket Configuration
+export const WS_BASE_URL = __DEV__
+  ? process.env.EXPO_PUBLIC_WS_URL || 'ws://localhost:8000'
+  : process.env.EXPO_PUBLIC_WS_URL || 'wss://your-production-api.com';
+
+// Sentry Configuration (for Error Boundaries)
+export const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN || '';
 
 // Supabase Configuration
-export const SUPABASE_URL = 'https://your-project.supabase.co';
-export const SUPABASE_ANON_KEY = 'your-supabase-anon-key';
+// SECURITY: These should come from environment variables
+export const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || Constants.expoConfig?.extra?.supabaseUrl || '';
+export const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || Constants.expoConfig?.extra?.supabaseAnonKey || '';
 
 // Stripe Configuration
+// SECURITY: Use test keys in development, live keys in production
 export const STRIPE_PUBLISHABLE_KEY = __DEV__
-  ? 'pk_test_your_stripe_test_key'
-  : 'pk_live_your_stripe_live_key';
+  ? (process.env.EXPO_PUBLIC_STRIPE_TEST_KEY || Constants.expoConfig?.extra?.stripeTestKey || '')
+  : (process.env.EXPO_PUBLIC_STRIPE_LIVE_KEY || Constants.expoConfig?.extra?.stripeLiveKey || '');
+
+// Warn if keys are missing in production
+if (!__DEV__ && (!SUPABASE_URL || !SUPABASE_ANON_KEY || !STRIPE_PUBLISHABLE_KEY)) {
+  console.error('SECURITY WARNING: Missing required environment variables in production');
+}
 
 // Image processing
 export const IMAGE_MAX_WIDTH = 1920;

@@ -1,0 +1,10 @@
+{
+  "common": { "ok": "确定", "cancel": "取消", "save": "保存", "delete": "删除", "loading": "加载中..." },
+  "auth": { "login": "登录", "signInWithGoogle": "使用 Google 登录", "welcome": "欢迎回来！" },
+  "home": { "title": "OCR 翻译", "takePhoto": "拍照", "choosePhoto": "选择照片" },
+  "results": { "title": "结果", "original": "原文", "translated": "译文" },
+  "history": { "title": "历史记录", "empty": "暂无翻译" },
+  "account": { "title": "账户", "settings": "设置" },
+  "errors": { "generic": "出错了" }
+}
+

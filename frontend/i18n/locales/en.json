@@ -1,0 +1,143 @@
+{
+  "common": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "done": "Done",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "retry": "Retry",
+    "close": "Close"
+  },
+  "auth": {
+    "login": "Login",
+    "logout": "Logout",
+    "signIn": "Sign In",
+    "signInWithGoogle": "Sign in with Google",
+    "signInWithApple": "Sign in with Apple",
+    "welcome": "Welcome back!",
+    "getStarted": "Get Started",
+    "biometricLogin": "Login with {{type}}"
+  },
+  "home": {
+    "title": "OCR Translation",
+    "subtitle": "Translate text from images instantly",
+    "takePhoto": "Take Photo",
+    "choosePhoto": "Choose Photo",
+    "selectLanguage": "Select target language",
+    "processing": "Processing...",
+    "progress": "Progress: {{percent}}%",
+    "remaining": "{{count}} credits remaining",
+    "upgradePrompt": "Out of credits! Upgrade to continue."
+  },
+  "results": {
+    "title": "Translation Results",
+    "original": "Original Text",
+    "translated": "Translated Text",
+    "share": "Share",
+    "copyToClipboard": "Copy to Clipboard",
+    "copied": "Copied!",
+    "confidence": "Confidence: {{percent}}%",
+    "languageDetected": "Detected: {{language}}",
+    "wordTranslation": "Word Translation"
+  },
+  "history": {
+    "title": "Translation History",
+    "empty": "No translations yet",
+    "searchPlaceholder": "Search translations...",
+    "filterByLanguage": "Filter by language",
+    "sortBy": "Sort by",
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "deleteConfirm": "Delete this translation?",
+    "clearAll": "Clear all",
+    "clearAllConfirm": "Delete all translation history?"
+  },
+  "account": {
+    "title": "Account",
+    "profile": "Profile",
+    "subscription": "Subscription",
+    "usage": "Usage",
+    "billing": "Billing",
+    "settings": "Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "notifications": "Notifications",
+    "privacy": "Privacy",
+    "termsOfService": "Terms of Service",
+    "help": "Help & Support",
+    "about": "About"
+  },
+  "subscription": {
+    "title": "Subscription Plans",
+    "currentPlan": "Current Plan",
+    "upgradePlan": "Upgrade Plan",
+    "free": "Free",
+    "basic": "Basic",
+    "pro": "Pro",
+    "perMonth": "/month",
+    "subscribe": "Subscribe",
+    "credits": "{{count}} credits",
+    "features": "Features",
+    "mostPopular": "Most Popular"
+  },
+  "usage": {
+    "title": "Usage Statistics",
+    "thisMonth": "This Month",
+    "total": "Total",
+    "creditsUsed": "Credits Used",
+    "translationsCount": "Translations",
+    "averagePerDay": "Average per day",
+    "recentActivity": "Recent Activity"
+  },
+  "offline": {
+    "title": "Offline Mode",
+    "message": "You're offline. Requests will be queued.",
+    "queuedCount": "{{count}} requests queued",
+    "willSyncWhenOnline": "Will sync when online",
+    "retrying": "Retrying...",
+    "syncComplete": "All requests synced!"
+  },
+  "notifications": {
+    "ocrComplete": "Translation Complete! 🎉",
+    "lowCredits": "Credits Running Low ⚠️",
+    "subscriptionRenewal": "Subscription Renewal",
+    "enableNotifications": "Enable notifications for updates"
+  },
+  "onboarding": {
+    "skip": "Skip",
+    "next": "Next",
+    "getStarted": "Get Started",
+    "slide1": {
+      "title": "Welcome to OCR Translation",
+      "description": "Translate text from images instantly with AI"
+    },
+    "slide2": {
+      "title": "Take or Upload Photos",
+      "description": "Use your camera or choose from gallery"
+    },
+    "slide3": {
+      "title": "Instant Translation",
+      "description": "Get translations in 130+ languages"
+    },
+    "slide4": {
+      "title": "Work Offline",
+      "description": "Queue requests when offline, sync when online"
+    }
+  },
+  "errors": {
+    "generic": "Something went wrong",
+    "network": "Network error. Please check your connection.",
+    "authentication": "Authentication failed. Please login again.",
+    "quotaExceeded": "You've reached your limit. Please upgrade.",
+    "invalidImage": "Invalid image file",
+    "processingFailed": "Translation failed. Please try again.",
+    "permissionDenied": "Permission denied",
+    "cameraPermission": "Camera permission required",
+    "storagePermission": "Storage permission required"
+  }
+}
+

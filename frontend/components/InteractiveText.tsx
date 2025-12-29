@@ -1,8 +1,9 @@
 /**
  * Interactive text component with long-press word translation
+ * SECURITY FIX: Sanitizes text to prevent XSS
  */
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -13,6 +14,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/constants/theme';
+import { sanitizeInput } from '@/utils/security';
 
 interface InteractiveTextProps {
   text: string;
@@ -81,6 +83,9 @@ export function InteractiveText({
   const [selectedWord, setSelectedWord] = useState<string | null>(null);
   const [tooltipVisible, setTooltipVisible] = useState(false);
 
+  // SECURITY FIX: Sanitize text to prevent XSS
+  const sanitizedText = useMemo(() => sanitizeInput(text), [text]);
+
   const handleWordLongPress = useCallback((word: string) => {
     // Clean the word of punctuation
     const cleanedWord = word.replace(/[^\w]/g, '');
@@ -97,7 +102,7 @@ export function InteractiveText({
 
   // Split text into words while preserving spaces and punctuation
   const renderInteractiveText = () => {
-    const words = text.split(/(\s+)/);
+    const words = sanitizedText.split(/(\s+)/);
     
     return words.map((word, index) => {
       // If it's whitespace, render it as-is

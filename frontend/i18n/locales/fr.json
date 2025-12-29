@@ -1,0 +1,10 @@
+{
+  "common": { "ok": "OK", "cancel": "Annuler", "save": "Enregistrer", "delete": "Supprimer", "loading": "Chargement..." },
+  "auth": { "login": "Connexion", "signInWithGoogle": "Se connecter avec Google", "welcome": "Bienvenue !" },
+  "home": { "title": "Traduction OCR", "takePhoto": "Prendre une photo", "choosePhoto": "Choisir une photo" },
+  "results": { "title": "Résultats", "original": "Texte Original", "translated": "Texte Traduit" },
+  "history": { "title": "Historique", "empty": "Aucune traduction" },
+  "account": { "title": "Compte", "settings": "Paramètres" },
+  "errors": { "generic": "Une erreur s'est produite" }
+}
+

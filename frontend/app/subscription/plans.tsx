@@ -1,8 +1,9 @@
 /**
  * Subscription plans screen
+ * PERFORMANCE OPTIMIZED: Memoized callbacks, optimized renders
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -33,21 +34,25 @@ export default function PlansScreen(): React.JSX.Element {
 
   const [creditPacks, setCreditPacks] = useState<CreditPack[]>([]);
 
-  useEffect(() => {
-    loadPlans();
-    loadCreditPacks();
-  }, [loadPlans]);
-
-  const loadCreditPacks = async () => {
+  // PERFORMANCE: Memoize loadCreditPacks
+  const loadCreditPacks = useCallback(async () => {
     try {
       const packs = await getCreditPacks();
       setCreditPacks(packs);
     } catch (error) {
-      console.error('Failed to load credit packs:', error);
+      if (__DEV__) {
+        console.error('Failed to load credit packs:', error);
+      }
     }
-  };
+  }, []);
 
-  const handleSelectPlan = async (tier: 'free' | 'basic' | 'pro') => {
+  useEffect(() => {
+    loadPlans();
+    loadCreditPacks();
+  }, [loadPlans, loadCreditPacks]);
+
+  // PERFORMANCE: Memoize callbacks
+  const handleSelectPlan = useCallback(async (tier: 'free' | 'basic' | 'pro') => {
     if (tier === 'free') {
       Alert.alert(
         'Downgrade to Free',
@@ -63,16 +68,16 @@ export default function PlansScreen(): React.JSX.Element {
       // Refresh after returning
       router.back();
     }
-  };
+  }, [initiateSubscriptionCheckout, router]);
 
-  const handleBuyCredits = async (packId: string) => {
+  const handleBuyCredits = useCallback(async (packId: string) => {
     const checkoutUrl = await initiateCreditPurchase(packId);
     if (checkoutUrl) {
       await WebBrowser.openBrowserAsync(checkoutUrl);
       // Refresh after returning
       router.back();
     }
-  };
+  }, [initiateCreditPurchase, router]);
 
   useEffect(() => {
     if (error) {

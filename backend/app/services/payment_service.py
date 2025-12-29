@@ -6,7 +6,7 @@ from typing import Optional
 import stripe
 
 from ..config import get_settings, PLANS, CREDIT_PACKS
-from ..database import get_supabase_admin
+from ..repositories import subscriptions_repository
 from ..models import SubscriptionTier
 
 
@@ -28,13 +28,12 @@ def get_or_create_customer(user_id: str, email: str) -> str:
         Stripe customer ID
     """
     init_stripe()
-    supabase = get_supabase_admin()
     
     # Check if customer already exists
-    sub_response = supabase.table("subscriptions").select("stripe_customer_id").eq("user_id", user_id).single().execute()
+    subscription = subscriptions_repository.get_subscription_by_user_id(user_id)
     
-    if sub_response.data and sub_response.data.get("stripe_customer_id"):
-        return sub_response.data["stripe_customer_id"]
+    if subscription and subscription.stripe_customer_id:
+        return subscription.stripe_customer_id
     
     # Create new customer
     customer = stripe.Customer.create(
@@ -43,9 +42,7 @@ def get_or_create_customer(user_id: str, email: str) -> str:
     )
     
     # Update subscription record
-    supabase.table("subscriptions").update({
-        "stripe_customer_id": customer.id
-    }).eq("user_id", user_id).execute()
+    subscriptions_repository.update_subscription(user_id, stripe_customer_id=customer.id)
     
     return customer.id
 
@@ -193,15 +190,14 @@ def create_customer_portal_session(
         Dict with portal_url
     """
     init_stripe()
-    supabase = get_supabase_admin()
     
     # Get customer ID
-    sub_response = supabase.table("subscriptions").select("stripe_customer_id").eq("user_id", user_id).single().execute()
+    subscription = subscriptions_repository.get_subscription_by_user_id(user_id)
     
-    if not sub_response.data or not sub_response.data.get("stripe_customer_id"):
+    if not subscription or not subscription.stripe_customer_id:
         raise ValueError("User has no Stripe customer record")
     
-    customer_id = sub_response.data["stripe_customer_id"]
+    customer_id = subscription.stripe_customer_id
     
     # Create portal session
     session = stripe.billing_portal.Session.create(
@@ -226,15 +222,14 @@ def cancel_subscription(user_id: str, immediately: bool = False) -> bool:
         True if cancelled successfully
     """
     init_stripe()
-    supabase = get_supabase_admin()
     
     # Get subscription
-    sub_response = supabase.table("subscriptions").select("stripe_subscription_id").eq("user_id", user_id).single().execute()
+    subscription = subscriptions_repository.get_subscription_by_user_id(user_id)
     
-    if not sub_response.data or not sub_response.data.get("stripe_subscription_id"):
+    if not subscription or not subscription.stripe_subscription_id:
         return False
     
-    subscription_id = sub_response.data["stripe_subscription_id"]
+    subscription_id = subscription.stripe_subscription_id
     
     try:
         if immediately:
@@ -246,10 +241,11 @@ def cancel_subscription(user_id: str, immediately: bool = False) -> bool:
             )
         
         # Update database
-        supabase.table("subscriptions").update({
-            "cancel_at_period_end": not immediately,
-            "status": "canceled" if immediately else "active"
-        }).eq("user_id", user_id).execute()
+        subscriptions_repository.update_subscription(
+            user_id,
+            cancel_at_period_end=not immediately,
+            status="canceled" if immediately else "active"
+        )
         
         return True
     except Exception:

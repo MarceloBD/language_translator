@@ -1,8 +1,9 @@
 /**
  * Component for displaying OCR and translation results
+ * SECURITY FIX: Sanitizes all displayed content
  */
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   Text,
@@ -15,6 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/constants/theme';
 import { ProcessImageResponse } from '@/types/api';
 import { InteractiveText } from './InteractiveText';
+import { sanitizeInput } from '@/utils/security';
 
 interface ResultsViewProps {
   result: ProcessImageResponse;

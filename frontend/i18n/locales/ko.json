@@ -1,0 +1,10 @@
+{
+  "common": { "ok": "확인", "cancel": "취소", "save": "저장", "delete": "삭제", "loading": "로딩 중..." },
+  "auth": { "login": "로그인", "signInWithGoogle": "Google로 로그인", "welcome": "환영합니다!" },
+  "home": { "title": "OCR 번역", "takePhoto": "사진 찍기", "choosePhoto": "사진 선택" },
+  "results": { "title": "결과", "original": "원문", "translated": "번역" },
+  "history": { "title": "기록", "empty": "번역 없음" },
+  "account": { "title": "계정", "settings": "설정" },
+  "errors": { "generic": "오류가 발생했습니다" }
+}
+

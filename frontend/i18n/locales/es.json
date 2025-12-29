@@ -1,0 +1,143 @@
+{
+  "common": {
+    "ok": "Aceptar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "done": "Hecho",
+    "loading": "Cargando...",
+    "error": "Error",
+    "success": "Éxito",
+    "retry": "Reintentar",
+    "close": "Cerrar"
+  },
+  "auth": {
+    "login": "Iniciar sesión",
+    "logout": "Cerrar sesión",
+    "signIn": "Iniciar sesión",
+    "signInWithGoogle": "Iniciar sesión con Google",
+    "signInWithApple": "Iniciar sesión con Apple",
+    "welcome": "¡Bienvenido de nuevo!",
+    "getStarted": "Comenzar",
+    "biometricLogin": "Iniciar sesión con {{type}}"
+  },
+  "home": {
+    "title": "Traducción OCR",
+    "subtitle": "Traduce texto de imágenes al instante",
+    "takePhoto": "Tomar Foto",
+    "choosePhoto": "Elegir Foto",
+    "selectLanguage": "Seleccionar idioma de destino",
+    "processing": "Procesando...",
+    "progress": "Progreso: {{percent}}%",
+    "remaining": "{{count}} créditos restantes",
+    "upgradePrompt": "¡Sin créditos! Actualiza para continuar."
+  },
+  "results": {
+    "title": "Resultados de Traducción",
+    "original": "Texto Original",
+    "translated": "Texto Traducido",
+    "share": "Compartir",
+    "copyToClipboard": "Copiar al portapapeles",
+    "copied": "¡Copiado!",
+    "confidence": "Confianza: {{percent}}%",
+    "languageDetected": "Detectado: {{language}}",
+    "wordTranslation": "Traducción de Palabra"
+  },
+  "history": {
+    "title": "Historial de Traducciones",
+    "empty": "No hay traducciones aún",
+    "searchPlaceholder": "Buscar traducciones...",
+    "filterByLanguage": "Filtrar por idioma",
+    "sortBy": "Ordenar por",
+    "newest": "Más reciente primero",
+    "oldest": "Más antiguo primero",
+    "deleteConfirm": "¿Eliminar esta traducción?",
+    "clearAll": "Borrar todo",
+    "clearAllConfirm": "¿Eliminar todo el historial de traducción?"
+  },
+  "account": {
+    "title": "Cuenta",
+    "profile": "Perfil",
+    "subscription": "Suscripción",
+    "usage": "Uso",
+    "billing": "Facturación",
+    "settings": "Configuración",
+    "language": "Idioma",
+    "theme": "Tema",
+    "notifications": "Notificaciones",
+    "privacy": "Privacidad",
+    "termsOfService": "Términos de Servicio",
+    "help": "Ayuda y Soporte",
+    "about": "Acerca de"
+  },
+  "subscription": {
+    "title": "Planes de Suscripción",
+    "currentPlan": "Plan Actual",
+    "upgradePlan": "Actualizar Plan",
+    "free": "Gratis",
+    "basic": "Básico",
+    "pro": "Pro",
+    "perMonth": "/mes",
+    "subscribe": "Suscribirse",
+    "credits": "{{count}} créditos",
+    "features": "Características",
+    "mostPopular": "Más Popular"
+  },
+  "usage": {
+    "title": "Estadísticas de Uso",
+    "thisMonth": "Este Mes",
+    "total": "Total",
+    "creditsUsed": "Créditos Usados",
+    "translationsCount": "Traducciones",
+    "averagePerDay": "Promedio por día",
+    "recentActivity": "Actividad Reciente"
+  },
+  "offline": {
+    "title": "Modo Sin Conexión",
+    "message": "Estás sin conexión. Las solicitudes se pondrán en cola.",
+    "queuedCount": "{{count}} solicitudes en cola",
+    "willSyncWhenOnline": "Se sincronizará cuando esté en línea",
+    "retrying": "Reintentando...",
+    "syncComplete": "¡Todas las solicitudes sincronizadas!"
+  },
+  "notifications": {
+    "ocrComplete": "¡Traducción Completa! 🎉",
+    "lowCredits": "Créditos Bajos ⚠️",
+    "subscriptionRenewal": "Renovación de Suscripción",
+    "enableNotifications": "Habilitar notificaciones para actualizaciones"
+  },
+  "onboarding": {
+    "skip": "Saltar",
+    "next": "Siguiente",
+    "getStarted": "Comenzar",
+    "slide1": {
+      "title": "Bienvenido a Traducción OCR",
+      "description": "Traduce texto de imágenes al instante con IA"
+    },
+    "slide2": {
+      "title": "Toma o Sube Fotos",
+      "description": "Usa tu cámara o elige de la galería"
+    },
+    "slide3": {
+      "title": "Traducción Instantánea",
+      "description": "Obtén traducciones en más de 130 idiomas"
+    },
+    "slide4": {
+      "title": "Trabaja Sin Conexión",
+      "description": "Encola solicitudes sin conexión, sincroniza cuando estés en línea"
+    }
+  },
+  "errors": {
+    "generic": "Algo salió mal",
+    "network": "Error de red. Por favor verifica tu conexión.",
+    "authentication": "Autenticación fallida. Por favor inicia sesión de nuevo.",
+    "quotaExceeded": "Has alcanzado tu límite. Por favor actualiza.",
+    "invalidImage": "Archivo de imagen inválido",
+    "processingFailed": "Traducción fallida. Por favor intenta de nuevo.",
+    "permissionDenied": "Permiso denegado",
+    "cameraPermission": "Permiso de cámara requerido",
+    "storagePermission": "Permiso de almacenamiento requerido"
+  }
+}
+

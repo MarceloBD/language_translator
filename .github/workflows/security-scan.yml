@@ -1,0 +1,167 @@
+name: Weekly Security Scan
+
+on:
+  schedule:
+    # Run every Monday at 9 AM UTC
+    - cron: '0 9 * * 1'
+  workflow_dispatch:  # Manual trigger
+
+jobs:
+  comprehensive-security-scan:
+    name: Comprehensive Security Scan
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          cd backend
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install safety pip-audit bandit trivy
+      
+      # ============================================
+      # DEPENDENCY VULNERABILITIES
+      # ============================================
+      
+      - name: Run Safety check
+        run: |
+          cd backend
+          safety check --json > safety-report.json || true
+          safety check --full-report
+        continue-on-error: true
+      
+      - name: Run pip-audit
+        run: |
+          cd backend
+          pip-audit --desc --format json > pip-audit-report.json || true
+          pip-audit --desc
+        continue-on-error: true
+      
+      # ============================================
+      # CODE SECURITY ISSUES
+      # ============================================
+      
+      - name: Run Bandit security linter
+        run: |
+          cd backend
+          bandit -r app/ -f json -o bandit-report.json || true
+          echo "=== High Severity Issues ==="
+          bandit -r app/ -lll || true
+          echo "=== Medium Severity Issues ==="
+          bandit -r app/ -ll || true
+        continue-on-error: true
+      
+      # ============================================
+      # DOCKER IMAGE SCANNING
+      # ============================================
+      
+      - name: Build Docker image for scanning
+        run: |
+          cd backend
+          docker build -t ocr-backend:scan .
+      
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: 'ocr-backend:scan'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+      
+      - name: Upload Trivy results to GitHub Security
+        uses: github/codeql-action/upload-sarif@v2
+        if: always()
+        with:
+          sarif_file: 'trivy-results.sarif'
+      
+      # ============================================
+      # OWASP DEPENDENCY CHECK
+      # ============================================
+      
+      - name: OWASP Dependency Check
+        uses: dependency-check/Dependency-Check_Action@main
+        with:
+          project: 'OCR Translation Service'
+          path: '.'
+          format: 'ALL'
+        continue-on-error: true
+      
+      - name: Upload OWASP Dependency Check results
+        uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: owasp-dependency-check
+          path: reports/
+      
+      # ============================================
+      # SECRET SCANNING
+      # ============================================
+      
+      - name: Gitleaks secret scanning
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: true
+      
+      # ============================================
+      # COMPILE REPORT
+      # ============================================
+      
+      - name: Compile security report
+        run: |
+          echo "# Security Scan Report" > security-report.md
+          echo "" >> security-report.md
+          echo "**Date:** $(date)" >> security-report.md
+          echo "" >> security-report.md
+          
+          echo "## Dependency Vulnerabilities" >> security-report.md
+          if [ -f backend/safety-report.json ]; then
+            echo "Safety check completed. See safety-report.json for details." >> security-report.md
+          fi
+          
+          echo "" >> security-report.md
+          echo "## Code Security Issues" >> security-report.md
+          if [ -f backend/bandit-report.json ]; then
+            echo "Bandit scan completed. See bandit-report.json for details." >> security-report.md
+          fi
+          
+          echo "" >> security-report.md
+          echo "## Docker Image Vulnerabilities" >> security-report.md
+          echo "Trivy scan completed. See trivy-results.sarif for details." >> security-report.md
+      
+      - name: Upload all security reports
+        uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: security-scan-reports
+          path: |
+            backend/safety-report.json
+            backend/pip-audit-report.json
+            backend/bandit-report.json
+            trivy-results.sarif
+            security-report.md
+      
+      # ============================================
+      # NOTIFICATIONS
+      # ============================================
+      
+      - name: Create issue if vulnerabilities found
+        if: failure()
+        uses: actions/github-script@v6
+        with:
+          script: |
+            github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: '🔒 Security vulnerabilities detected',
+              body: 'Weekly security scan found vulnerabilities. Check the workflow run for details.',
+              labels: ['security', 'vulnerability']
+            })
+

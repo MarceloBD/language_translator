@@ -1,0 +1,21 @@
+# Development dependencies
+-c requirements.txt
+
+# Testing (already in main requirements)
+pytest
+pytest-asyncio
+pytest-cov
+
+# Code quality
+black>=24.1.0
+flake8>=7.0.0
+mypy>=1.8.0
+isort>=5.13.0
+
+# Additional testing tools
+pytest-mock>=3.12.0
+faker>=22.0.0
+
+
+
+

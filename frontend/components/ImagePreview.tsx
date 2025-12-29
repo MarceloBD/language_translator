@@ -1,11 +1,11 @@
 /**
  * Component for displaying selected image preview
+ * PERFORMANCE OPTIMIZED: Uses memoization and OptimizedImage
  */
 
-import React from 'react';
+import React, { memo } from 'react';
 import {
   View,
-  Image,
   TouchableOpacity,
   Text,
   StyleSheet,
@@ -13,6 +13,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/constants/theme';
+import { OptimizedImage } from './OptimizedImage';
+import { shallowEqual } from '@/utils/performance';
 
 interface ImagePreviewProps {
   imageUri: string;
@@ -25,19 +27,19 @@ const { width: screenWidth } = Dimensions.get('window');
 const imageWidth = screenWidth - SPACING.md * 2;
 const imageHeight = imageWidth * 0.75;
 
-export function ImagePreview({
+const ImagePreviewComponent = ({
   imageUri,
   onRemove,
   onProcess,
   isProcessing = false,
-}: ImagePreviewProps): React.JSX.Element {
+}: ImagePreviewProps): React.JSX.Element => {
   return (
     <View style={styles.container}>
       <View style={styles.imageContainer}>
-        <Image
-          source={{ uri: imageUri }}
+        <OptimizedImage
+          source={imageUri}
           style={styles.image}
-          resizeMode="cover"
+          priority="high"
         />
         
         {!isProcessing && (
@@ -71,7 +73,10 @@ export function ImagePreview({
       </TouchableOpacity>
     </View>
   );
-}
+};
+
+// PERFORMANCE: Memoize component
+export const ImagePreview = memo(ImagePreviewComponent, shallowEqual);
 
 const styles = StyleSheet.create({
   container: {

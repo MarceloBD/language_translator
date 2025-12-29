@@ -190,7 +190,10 @@ export async function refreshSession(): Promise<Session | null> {
   try {
     const { data: { session }, error } = await supabase.auth.refreshSession();
     if (error) {
-      console.error('Session refresh failed:', error.message);
+      // SECURITY FIX: No sensitive error logging in production
+      if (__DEV__) {
+        console.error('Session refresh failed:', error.message);
+      }
       return null;
     }
     return session;

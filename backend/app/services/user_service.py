@@ -5,7 +5,13 @@ User service for profile management and user operations.
 from typing import Optional
 from datetime import datetime
 
-from ..database import get_supabase_admin
+from ..repositories import (
+    users_repository,
+    subscriptions_repository,
+    credit_balances_repository,
+    usage_records_repository,
+    credit_transactions_repository
+)
 from ..models import UserProfile, UserStats
 
 
@@ -19,20 +25,17 @@ def get_user_profile(user_id: str) -> Optional[UserProfile]:
     Returns:
         UserProfile if found, None otherwise
     """
-    supabase = get_supabase_admin()
+    user_entity = users_repository.get_user_by_id(user_id)
     
-    response = supabase.table("users").select("*").eq("id", user_id).single().execute()
-    
-    if not response.data:
+    if not user_entity:
         return None
     
-    data = response.data
     return UserProfile(
-        user_id=data["id"],
-        email=data["email"],
-        full_name=data.get("full_name"),
-        avatar_url=data.get("avatar_url"),
-        created_at=data["created_at"]
+        user_id=user_entity.id,
+        email=user_entity.email,
+        full_name=user_entity.full_name,
+        avatar_url=user_entity.avatar_url,
+        created_at=user_entity.created_at
     )
 
 
@@ -52,8 +55,6 @@ def update_user_profile(
     Returns:
         Updated UserProfile if successful
     """
-    supabase = get_supabase_admin()
-    
     update_data = {}
     if full_name is not None:
         update_data["full_name"] = full_name
@@ -63,11 +64,7 @@ def update_user_profile(
     if not update_data:
         return get_user_profile(user_id)
     
-    response = supabase.table("users").update(update_data).eq("id", user_id).execute()
-    
-    if not response.data:
-        return None
-    
+    users_repository.update_user(user_id, **update_data)
     return get_user_profile(user_id)
 
 
@@ -81,37 +78,43 @@ def get_user_stats(user_id: str) -> UserStats:
     Returns:
         UserStats with usage information
     """
-    supabase = get_supabase_admin()
-    
     # Get credit balance
-    balance_response = supabase.table("credit_balances").select("*").eq("user_id", user_id).single().execute()
+    balance = credit_balances_repository.get_balance_by_user_id(user_id)
     
-    balance = balance_response.data or {
-        "monthly_quota": 5,
-        "monthly_used": 0,
-        "bonus_credits": 0,
-        "total_lifetime_pages": 0
-    }
+    # Default values if no balance found
+    monthly_quota = 5
+    monthly_used = 0
+    bonus_credits = 0
+    total_lifetime_pages = 0
+    
+    if balance:
+        monthly_quota = balance.monthly_quota
+        monthly_used = balance.monthly_used
+        bonus_credits = balance.bonus_credits
+        total_lifetime_pages = balance.total_lifetime_pages
     
     # Get subscription
-    sub_response = supabase.table("subscriptions").select("tier, status").eq("user_id", user_id).single().execute()
+    subscription = subscriptions_repository.get_subscription_by_user_id(user_id)
     
-    subscription = sub_response.data or {"tier": "free", "status": "active"}
+    # Default values if no subscription found
+    tier = "free"
+    status = "active"
     
-    # Get recent usage count (last 30 days)
-    thirty_days_ago = datetime.utcnow().replace(day=1).isoformat()
-    usage_response = supabase.table("usage_records").select("id", count="exact").eq("user_id", user_id).gte("created_at", thirty_days_ago).execute()
+    if subscription:
+        tier = subscription.tier
+        status = subscription.status
     
-    recent_translations = usage_response.count or 0
+    # Get total translation count
+    recent_translations = usage_records_repository.count_usage_records_by_user_id(user_id)
     
     return UserStats(
-        subscription_tier=subscription["tier"],
-        subscription_status=subscription["status"],
-        monthly_quota=balance["monthly_quota"],
-        monthly_used=balance["monthly_used"],
-        bonus_credits=balance["bonus_credits"],
-        total_available=max(0, balance["monthly_quota"] - balance["monthly_used"]) + balance["bonus_credits"],
-        total_lifetime_pages=balance["total_lifetime_pages"],
+        subscription_tier=tier,
+        subscription_status=status,
+        monthly_quota=monthly_quota,
+        monthly_used=monthly_used,
+        bonus_credits=bonus_credits,
+        total_available=max(0, monthly_quota - monthly_used) + bonus_credits,
+        total_lifetime_pages=total_lifetime_pages,
         recent_translations=recent_translations
     )
 
@@ -127,15 +130,13 @@ def delete_user_account(user_id: str) -> bool:
     Returns:
         True if successful
     """
-    supabase = get_supabase_admin()
-    
     try:
         # Delete in order of dependencies
-        supabase.table("usage_records").delete().eq("user_id", user_id).execute()
-        supabase.table("credit_transactions").delete().eq("user_id", user_id).execute()
-        supabase.table("credit_balances").delete().eq("user_id", user_id).execute()
-        supabase.table("subscriptions").delete().eq("user_id", user_id).execute()
-        supabase.table("users").delete().eq("id", user_id).execute()
+        usage_records_repository.delete_usage_records_by_user_id(user_id)
+        credit_transactions_repository.delete_transactions_by_user_id(user_id)
+        credit_balances_repository.delete_balance(user_id)
+        subscriptions_repository.delete_subscription(user_id)
+        users_repository.delete_user(user_id)
         
         # Note: This doesn't delete from auth.users - that requires Supabase admin API
         

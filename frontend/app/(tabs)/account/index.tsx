@@ -1,8 +1,9 @@
 /**
  * Account screen - Profile and settings
+ * PERFORMANCE OPTIMIZED: Memoized callbacks, optimized image
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -10,7 +11,6 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
-  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -19,6 +19,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/constants/theme';
 import { useAuthStore, useSubscriptionStore } from '@/store';
 import { UsageIndicator } from '@/components';
+import { OptimizedImage } from '@/components/OptimizedImage';
 import { getCustomerPortal, getUsageStats, UsageStats } from '@/services/subscription';
 
 export default function AccountScreen(): React.JSX.Element {
@@ -27,21 +28,25 @@ export default function AccountScreen(): React.JSX.Element {
   const { subscription, balance, loadSubscription } = useSubscriptionStore();
   const [usageStats, setUsageStats] = useState<UsageStats | null>(null);
 
-  useEffect(() => {
-    loadSubscription();
-    loadUsageStats();
-  }, [loadSubscription]);
-
-  const loadUsageStats = async () => {
+  // PERFORMANCE: Memoize loadUsageStats
+  const loadUsageStats = useCallback(async () => {
     try {
       const stats = await getUsageStats();
       setUsageStats(stats);
     } catch (error) {
-      console.error('Failed to load usage stats:', error);
+      if (__DEV__) {
+        console.error('Failed to load usage stats:', error);
+      }
     }
-  };
+  }, []);
 
-  const handleManageSubscription = async () => {
+  useEffect(() => {
+    loadSubscription();
+    loadUsageStats();
+  }, [loadSubscription, loadUsageStats]);
+
+  // PERFORMANCE: Memoize callbacks
+  const handleManageSubscription = useCallback(async () => {
     try {
       const { portal_url } = await getCustomerPortal();
       await WebBrowser.openBrowserAsync(portal_url);
@@ -50,9 +55,9 @@ export default function AccountScreen(): React.JSX.Element {
     } catch (error) {
       Alert.alert('Error', 'Failed to open subscription management');
     }
-  };
+  }, [loadSubscription]);
 
-  const handleSignOut = () => {
+  const handleSignOut = useCallback(() => {
     Alert.alert(
       'Sign Out',
       'Are you sure you want to sign out?',
@@ -68,16 +73,17 @@ export default function AccountScreen(): React.JSX.Element {
         },
       ]
     );
-  };
+  }, [router, signOut]);
 
-  const getTierDisplayName = (tier: string): string => {
+  // PERFORMANCE: Memoize tier display name
+  const getTierDisplayName = useMemo(() => (tier: string): string => {
     const names: Record<string, string> = {
       free: 'Free Plan',
       basic: 'Basic Plan',
       pro: 'Pro Plan',
     };
     return names[tier] || tier;
-  };
+  }, []);
 
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
@@ -88,9 +94,10 @@ export default function AccountScreen(): React.JSX.Element {
         {/* Profile Section */}
         <View style={styles.profileSection}>
           {user?.user_metadata?.avatar_url ? (
-            <Image
-              source={{ uri: user.user_metadata.avatar_url }}
+            <OptimizedImage
+              source={user.user_metadata.avatar_url}
               style={styles.avatar}
+              priority="high"
             />
           ) : (
             <View style={styles.avatarPlaceholder}>

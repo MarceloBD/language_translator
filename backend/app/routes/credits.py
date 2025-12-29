@@ -1,69 +1,83 @@
 """
-Credit management routes.
+Credit management routes - Pure presentation layer.
 """
 
-from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from ..auth import CurrentUser, FullUser
-from ..config import get_settings
+from ..auth_config import AUTH_REQUIRED
 from ..models import (
     CreditBalance,
     CreditPacksResponse,
     TransactionHistoryResponse,
-    CreditTransaction,
-    TransactionType,
     CheckoutRequest,
     CheckoutResponse,
 )
-from ..services import subscription_service, payment_service
-from ..database import get_supabase_admin
+from ..dependencies import (
+    GetCreditBalanceUseCase,
+    GetAvailableCreditPacksUseCase,
+    CreateCreditPurchaseWithValidationUseCase,
+    GetTransactionHistoryUseCase,
+)
 
-router = APIRouter(prefix="/api/credits", tags=["Credits"])
+# All routes in this router require authentication by default
+router = APIRouter(
+    prefix="/api/credits",
+    tags=["Credits"],
+    dependencies=AUTH_REQUIRED
+)
 
 
 @router.get("/balance", response_model=CreditBalance)
-async def get_balance(user: CurrentUser):
+async def get_balance(
+    user: CurrentUser,
+    get_balance_uc: GetCreditBalanceUseCase,
+):
     """
     Get the current user's credit balance.
+    
+    Pure presentation layer.
     """
-    return subscription_service.get_credit_balance(user.user_id)
+    return get_balance_uc(user.user_id)
 
 
 @router.get("/packs", response_model=CreditPacksResponse)
-async def get_credit_packs():
+async def get_credit_packs(
+    user: CurrentUser,
+    get_packs_uc: GetAvailableCreditPacksUseCase,
+):
     """
     Get list of available credit packs for purchase.
+    
+    Pure presentation layer.
     """
-    packs = subscription_service.get_available_credit_packs()
+    packs = get_packs_uc()
     return CreditPacksResponse(packs=packs)
 
 
 @router.post("/purchase", response_model=CheckoutResponse)
 async def purchase_credits(
     request: CheckoutRequest,
-    user: FullUser
+    user: FullUser,
+    create_purchase_uc: CreateCreditPurchaseWithValidationUseCase,
 ):
     """
     Create a Stripe checkout session for credit pack purchase.
+    
+    Pure presentation layer - validation and URL building in use case.
     """
-    settings = get_settings()
-    
-    if not request.credit_pack:
-        raise HTTPException(status_code=400, detail="credit_pack is required")
-    
     try:
-        result = payment_service.create_credit_purchase_checkout(
+        from ..usecases.payment.create_credit_purchase_with_validation_use_case import CreateCreditPurchaseInput
+        
+        result = create_purchase_uc(CreateCreditPurchaseInput(
             user_id=user.user_id,
             email=user.email,
-            pack_id=request.credit_pack,
-            success_url=f"{settings.frontend_url}/subscription/success",
-            cancel_url=f"{settings.frontend_url}/subscription/plans"
-        )
+            credit_pack=request.credit_pack
+        ))
         
         return CheckoutResponse(
-            checkout_url=result["checkout_url"],
-            session_id=result["session_id"]
+            checkout_url=result.checkout_url,
+            session_id=result.session_id
         )
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
@@ -75,34 +89,24 @@ async def purchase_credits(
 async def get_transaction_history(
     user: CurrentUser,
     limit: int = Query(default=50, le=100, description="Number of transactions to return"),
-    offset: int = Query(default=0, ge=0, description="Offset for pagination")
+    offset: int = Query(default=0, ge=0, description="Offset for pagination"),
+    get_history_uc: GetTransactionHistoryUseCase,
 ):
     """
     Get the user's credit transaction history.
+    
+    Pure presentation layer - entity mapping moved to use case.
     """
-    supabase = get_supabase_admin()
+    from ..usecases.credits.get_transaction_history_use_case import TransactionHistoryInput
     
-    # Get transactions
-    response = supabase.table("credit_transactions")\
-        .select("*", count="exact")\
-        .eq("user_id", user.user_id)\
-        .order("created_at", desc=True)\
-        .range(offset, offset + limit - 1)\
-        .execute()
-    
-    transactions = []
-    for record in response.data or []:
-        transactions.append(CreditTransaction(
-            transaction_id=record["id"],
-            transaction_type=TransactionType(record["transaction_type"]),
-            pages=record["pages"],
-            amount_cents=record.get("amount_cents"),
-            description=record.get("description", ""),
-            created_at=record["created_at"]
-        ))
+    result = get_history_uc(TransactionHistoryInput(
+        user_id=user.user_id,
+        limit=limit,
+        offset=offset
+    ))
     
     return TransactionHistoryResponse(
-        transactions=transactions,
-        total_count=response.count or 0
+        transactions=result.transactions,
+        total_count=result.total_count
     )
 

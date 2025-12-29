@@ -1,0 +1,186 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches: [ main ]
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:  # Manual trigger
+
+jobs:
+  # ============================================
+  # PRE-DEPLOYMENT TESTS
+  # ============================================
+  pre-deployment-tests:
+    name: Pre-Deployment Tests
+    runs-on: ubuntu-latest
+    
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr
+          cd backend
+          pip install -r requirements.txt
+      
+      - name: Run full test suite
+        run: |
+          cd backend
+          pytest tests/ -v --maxfail=1 -x
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          REDIS_HOST: localhost
+      
+      - name: Run security tests
+        run: |
+          cd backend
+          pytest tests/security/ -v --maxfail=1 -x
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          REDIS_HOST: localhost
+      
+      - name: Security vulnerability check
+        run: |
+          cd backend
+          pip install safety pip-audit
+          safety check --json
+          pip-audit --desc
+  
+  # ============================================
+  # BUILD DOCKER IMAGES
+  # ============================================
+  build:
+    name: Build Docker Images
+    needs: pre-deployment-tests
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+      
+      - name: Extract version
+        id: version
+        run: |
+          if [[ $GITHUB_REF == refs/tags/* ]]; then
+            echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+          else
+            echo "VERSION=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Build and push backend
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            ${{ secrets.DOCKER_USERNAME }}/ocr-backend:latest
+            ${{ secrets.DOCKER_USERNAME }}/ocr-backend:${{ steps.version.outputs.VERSION }}
+          cache-from: type=registry,ref=${{ secrets.DOCKER_USERNAME }}/ocr-backend:buildcache
+          cache-to: type=registry,ref=${{ secrets.DOCKER_USERNAME }}/ocr-backend:buildcache,mode=max
+  
+  # ============================================
+  # DEPLOY TO STAGING
+  # ============================================
+  deploy-staging:
+    name: Deploy to Staging
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://staging-api.yourdomain.com
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Deploy to staging
+        run: |
+          echo "Deploying to staging..."
+          # Add your staging deployment commands here
+          # Examples:
+          # - kubectl apply -f k8s/staging/
+          # - docker-compose -f docker-compose.staging.yml up -d
+          # - terraform apply -var-file=staging.tfvars
+      
+      - name: Run smoke tests
+        run: |
+          echo "Running smoke tests on staging..."
+          # Wait for deployment
+          sleep 30
+          
+          # Health check
+          curl -f https://staging-api.yourdomain.com/api/health || exit 1
+          
+          # Test authentication endpoint
+          curl -f https://staging-api.yourdomain.com/api/auth/user || echo "Auth test (expected to fail without token)"
+  
+  # ============================================
+  # DEPLOY TO PRODUCTION
+  # ============================================
+  deploy-production:
+    name: Deploy to Production
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://api.yourdomain.com
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Deploy to production
+        run: |
+          echo "Deploying to production..."
+          # Add your production deployment commands here
+          # Examples:
+          # - kubectl apply -f k8s/production/
+          # - docker-compose -f docker-compose.prod.yml up -d
+          # - terraform apply -var-file=production.tfvars
+      
+      - name: Run production smoke tests
+        run: |
+          echo "Running smoke tests on production..."
+          sleep 30
+          
+          # Health check
+          curl -f https://api.yourdomain.com/api/health || exit 1
+          
+          # Verify version
+          curl -s https://api.yourdomain.com/api/health | grep -q "healthy" || exit 1
+      
+      - name: Notify deployment success
+        if: success()
+        run: |
+          echo "✅ Production deployment successful!"
+          # Add notification (Slack, email, etc.)
+      
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          echo "❌ Deployment failed! Initiating rollback..."
+          # Add rollback commands here
+

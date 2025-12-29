@@ -1,0 +1,10 @@
+{
+  "common": { "ok": "ОК", "cancel": "Отмена", "save": "Сохранить", "delete": "Удалить", "loading": "Загрузка..." },
+  "auth": { "login": "Войти", "signInWithGoogle": "Войти через Google", "welcome": "Добро пожаловать!" },
+  "home": { "title": "OCR Перевод", "takePhoto": "Сделать фото", "choosePhoto": "Выбрать фото" },
+  "results": { "title": "Результаты", "original": "Оригинальный текст", "translated": "Переведенный текст" },
+  "history": { "title": "История", "empty": "Нет переводов" },
+  "account": { "title": "Аккаунт", "settings": "Настройки" },
+  "errors": { "generic": "Произошла ошибка" }
+}
+

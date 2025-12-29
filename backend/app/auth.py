@@ -1,5 +1,8 @@
 """
 Authentication middleware and utilities for JWT verification with Supabase.
+
+This is the infrastructure/interface layer for authentication.
+All Supabase API calls are delegated to the auth repository (data layer).
 """
 
 from typing import Optional, Annotated
@@ -7,10 +10,10 @@ from fastapi import Depends, HTTPException, status, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jose import jwt, JWTError
 from pydantic import BaseModel
-import httpx
 
 from .config import get_settings
-from .database import get_supabase_admin
+from .repositories import users_repository, subscriptions_repository
+from .repositories.auth_repository import auth_repository
 
 
 # Security scheme for Swagger UI
@@ -47,14 +50,14 @@ async def verify_token(token: str) -> Optional[UserContext]:
     """
     Verify a Supabase JWT token and extract user context.
     
+    This is the infrastructure layer - delegates to repository for data access.
+    
     Args:
         token: The JWT token from Authorization header
         
     Returns:
         UserContext if valid, None otherwise
     """
-    settings = get_settings()
-    
     try:
         # Decode without verification first to get the header
         unverified = jwt.get_unverified_claims(token)
@@ -68,26 +71,17 @@ async def verify_token(token: str) -> Optional[UserContext]:
             return None
         
         # Verify the token is still valid by checking with Supabase
-        # This also handles token refresh scenarios
-        async with httpx.AsyncClient() as client:
-            response = await client.get(
-                f"{settings.supabase_url}/auth/v1/user",
-                headers={
-                    "Authorization": f"Bearer {token}",
-                    "apikey": settings.supabase_key,
-                }
-            )
-            
-            if response.status_code != 200:
-                return None
-            
-            user_data = response.json()
-            
-            return UserContext(
-                user_id=user_data.get("id", user_id),
-                email=user_data.get("email", email),
-                role=role
-            )
+        # CLEAN ARCHITECTURE: Delegate to repository (data layer)
+        user_data = await auth_repository.verify_user_token(token)
+        
+        if not user_data:
+            return None
+        
+        return UserContext(
+            user_id=user_data.get("id", user_id),
+            email=user_data.get("email", email),
+            role=role
+        )
             
     except JWTError:
         return None
@@ -96,10 +90,13 @@ async def verify_token(token: str) -> Optional[UserContext]:
 
 
 async def get_current_user(
+    request: Request,
     credentials: Annotated[Optional[HTTPAuthorizationCredentials], Depends(security)]
 ) -> UserContext:
     """
     FastAPI dependency to get the current authenticated user.
+    
+    Also sets request.state.user_id for monitoring/analytics tracking.
     
     Raises:
         HTTPException: 401 if not authenticated
@@ -120,20 +117,32 @@ async def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
     
+    # Set user_id in request state for monitoring/analytics
+    request.state.user_id = user.user_id
+    
     return user
 
 
 async def get_optional_user(
+    request: Request,
     credentials: Annotated[Optional[HTTPAuthorizationCredentials], Depends(security)]
 ) -> Optional[UserContext]:
     """
     FastAPI dependency to optionally get the current user.
     Returns None if not authenticated (doesn't raise exception).
+    
+    Also sets request.state.user_id for monitoring/analytics tracking if user is authenticated.
     """
     if not credentials:
         return None
     
-    return await verify_token(credentials.credentials)
+    user = await verify_token(credentials.credentials)
+    
+    # Set user_id in request state for monitoring/analytics if authenticated
+    if user:
+        request.state.user_id = user.user_id
+    
+    return user
 
 
 async def get_authenticated_user(
@@ -142,31 +151,27 @@ async def get_authenticated_user(
     """
     FastAPI dependency to get full user data from database.
     """
-    supabase = get_supabase_admin()
-    
     # Get user profile
-    user_response = supabase.table("users").select("*").eq("id", user.user_id).single().execute()
+    user_entity = users_repository.get_user_by_id(user.user_id)
     
-    if not user_response.data:
+    if not user_entity:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User profile not found"
         )
     
     # Get subscription
-    sub_response = supabase.table("subscriptions").select("tier").eq("user_id", user.user_id).single().execute()
+    subscription = subscriptions_repository.get_subscription_by_user_id(user.user_id)
     
     tier = "free"
-    if sub_response.data:
-        tier = sub_response.data.get("tier", "free")
-    
-    user_data = user_response.data
+    if subscription:
+        tier = subscription.tier
     
     return AuthenticatedUser(
         user_id=user.user_id,
-        email=user_data.get("email", user.email or ""),
-        full_name=user_data.get("full_name"),
-        avatar_url=user_data.get("avatar_url"),
+        email=user_entity.email or user.email or "",
+        full_name=user_entity.full_name,
+        avatar_url=user_entity.avatar_url,
         subscription_tier=tier
     )
 

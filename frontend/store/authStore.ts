@@ -57,7 +57,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       
       // Set up auth state listener
       supabase.auth.onAuthStateChange((event, newSession) => {
-        console.log('Auth state changed:', event);
+        // SECURITY FIX: No sensitive logging in production
+        if (__DEV__) {
+          console.log('Auth state changed:', event);
+        }
         
         if (event === 'SIGNED_IN' && newSession) {
           set({
@@ -78,7 +81,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         }
       });
     } catch (error) {
-      console.error('Auth initialization failed:', error);
+      // SECURITY FIX: Sanitized error logging
+      if (__DEV__) {
+        console.error('Auth initialization failed:', error);
+      }
       set({
         isLoading: false,
         error: 'Failed to initialize authentication',

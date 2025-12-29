@@ -38,8 +38,9 @@ class Settings(BaseSettings):
     stripe_price_credits_100: str = ""  # price_xxx for 100 credits pack
     stripe_price_credits_500: str = ""  # price_xxx for 500 credits pack
     
-    # Frontend URL for redirects
+    # Frontend URL for redirects and CORS
     frontend_url: str = "http://localhost:8081"
+    production_frontend_url: Optional[str] = None  # Set this in production
     
     # Subscription quotas
     quota_free: int = 5

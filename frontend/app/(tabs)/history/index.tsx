@@ -1,8 +1,9 @@
 /**
  * Translation history screen
+ * PERFORMANCE OPTIMIZED: Memoization, getItemLayout, optimized renders
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -16,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/constants/theme';
 import { getUsageHistory, UsageRecord } from '@/services/subscription';
+import { memoize } from '@/utils/performance';
 
 export default function HistoryScreen(): React.JSX.Element {
   const [records, setRecords] = useState<UsageRecord[]>([]);
@@ -46,17 +48,22 @@ export default function HistoryScreen(): React.JSX.Element {
     loadHistory();
   }, []);
 
-  const formatDate = (dateString: string): string => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString(undefined, {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
+  // PERFORMANCE: Memoize date formatting
+  const formatDate = useMemo(
+    () => memoize((dateString: string): string => {
+      const date = new Date(dateString);
+      return date.toLocaleDateString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }),
+    []
+  );
 
-  const renderItem = ({ item }: { item: UsageRecord }) => (
+  // PERFORMANCE: Memoized render function
+  const renderItem = useCallback(({ item }: { item: UsageRecord }) => (
     <View style={styles.recordItem}>
       <View style={styles.recordHeader}>
         <View style={styles.languageTag}>
@@ -86,9 +93,10 @@ export default function HistoryScreen(): React.JSX.Element {
         )}
       </View>
     </View>
-  );
+  ), [formatDate]);
 
-  const renderEmpty = () => (
+  // PERFORMANCE: Memoized empty component
+  const renderEmpty = useCallback(() => (
     <View style={styles.emptyContainer}>
       <Ionicons name="time-outline" size={64} color={COLORS.text.muted} />
       <Text style={styles.emptyTitle}>No History Yet</Text>
@@ -96,6 +104,19 @@ export default function HistoryScreen(): React.JSX.Element {
         Your translation history will appear here after you process your first image.
       </Text>
     </View>
+  ), []);
+
+  // PERFORMANCE: Memoized key extractor
+  const keyExtractor = useCallback((item: UsageRecord) => item.record_id, []);
+
+  // PERFORMANCE: Optimized getItemLayout for better scroll performance
+  const getItemLayout = useCallback(
+    (data: any, index: number) => ({
+      length: 120, // Estimated item height
+      offset: 120 * index,
+      index,
+    }),
+    []
   );
 
   if (isLoading) {
@@ -113,9 +134,16 @@ export default function HistoryScreen(): React.JSX.Element {
       <FlatList
         data={records}
         renderItem={renderItem}
-        keyExtractor={(item) => item.record_id}
+        keyExtractor={keyExtractor}
+        getItemLayout={getItemLayout}
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={renderEmpty}
+        // PERFORMANCE: Optimized FlatList props
+        removeClippedSubviews={true}
+        maxToRenderPerBatch={10}
+        updateCellsBatchingPeriod={50}
+        initialNumToRender={10}
+        windowSize={5}
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
